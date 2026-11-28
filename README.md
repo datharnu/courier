@@ -95,7 +95,11 @@ Encrypting directly to a long-term identity KEM key makes implementation trivial
 Everything below runs on QoreChain Diana (`qorechain-diana`, EVM chain ID `9800`) using test fUSD. If the live testnet RPC is unreachable, the replay still loads and displays `"Could not reach the testnet"` rather than a false pass (see [Known limits](#known-limits)).
 
 1. Browser lying-relay demo (no wallet, no setup): open [courier-fawn-psi.vercel.app/app/try](https://courier-fawn-psi.vercel.app/app/try), click Send message and invoice, then switch the relay to Lying and send again. The page reads `PrekeyDirectory.current(courier-demo-vendor)` and the demo client's ML-DSA-87 key from QoreChain Diana; everything else runs in the page. If the demo bundle has expired, the page says so and the client refuses with `BUNDLE_EXPIRED`. See [The /app/try demo](#the-apptry-demo-public-demo-keys).
+
+   *What it can't show:* the two identities are public demo keys that anyone can sign as, the relay runs inside the page rather than as a hosted service, every run uses the vendor's last-resort prekey (one-time prekeys are covered by the CLI tests and the recorded exchange), and no transaction is sent.
 2. Browser replay and live signature verification (no wallet, no setup): open [courier-fawn-psi.vercel.app/app/receipt](https://courier-fawn-psi.vercel.app/app/receipt) and click Verify all to check the vendor bundle publish, Carol's bundle publish, and delivery receipt `0x3dfdb6bd…566a89` directly against QoreChain Diana without calling the relay or holding a key.
+
+   *What it can't show:* it checks the recorded bundles and receipt; delivering and receipting a new message needs the local relay (step 5).
 3. One-command hash verification from a clone (no keys):
    ```bash
    git clone --recurse-submodules https://github.com/datharnu/courier
