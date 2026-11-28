@@ -46,6 +46,28 @@
       },
       "refusedForgedSignature": "eth_call reverted with SignatureInvalid() 0x37e8456b",
       "at": "2026-11-25T20:14:39.106Z"
+    },
+    {
+      "owner": "qor1ee5ypk25qvppjs7hqk7fcvf354rkcc9sqcak0u",
+      "ownerEvm": "0xce6840d95403021943d705bc9c3131a5476c60b0",
+      "previous": {
+        "hash": "0x0f13517a19a3a1df5a333553b0bff2384cb577cd076deac06a988a6fee4a4175",
+        "expiry": 1796041377,
+        "live": true
+      },
+      "bundleHash": "0x8355e5b35f5092975c3afb1432358e69110ee073505f34e13e152aaf44db9079",
+      "expiry": 1796480585,
+      "openHash": "1AC2004F2FEC91156675B17A0EE1AE7CAE2EDC9571CBD87BB59E1AE2F53601A9",
+      "publishHash": "0xf76aa9576b8e0530a70e63c0430df6819e2f07bd780603bab8c8a8769a29048b",
+      "gasUsed": 246593,
+      "closeHash": "2FA788CE38E89115DE2B99899F47198E8CBB3843D84E7BACB2313020B3FD4CBA",
+      "readBack": {
+        "hash": "0x8355e5b35f5092975c3afb1432358e69110ee073505f34e13e152aaf44db9079",
+        "expiry": 1796480585,
+        "live": true
+      },
+      "refusedForgedSignature": "eth_call reverted with SignatureInvalid() 0x37e8456b",
+      "at": "2026-11-28T14:33:26.823Z"
     }
   ]
 }
