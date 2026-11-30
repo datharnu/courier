@@ -112,7 +112,7 @@ Courier's refusals (`BUNDLE_HASH` on the device, flipped-byte `SignatureInvalid`
 
 - Repository (Apache-2.0): https://github.com/datharnu/courier
 - Live demo: https://courier-fawn-psi.vercel.app/app/try (catch a lying relay) · https://courier-fawn-psi.vercel.app/app/try/live (do it for real, your own testnet transactions) · https://courier-fawn-psi.vercel.app/app/receipt (Verify all, live signatures) · https://courier-fawn-psi.vercel.app (home)
-- Video (2:32): https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view
+- Video (2:32): https://drive.google.com/file/d/1W8V97sZYxlGKS9SIkWBia1adGM0utpY2/view
 - For judges:
   - Judge it in 5 minutes: https://github.com/datharnu/courier#judge-it-in-5-minutes
   - Where the PQC checks are: https://github.com/datharnu/courier#where-the-pqc-checks-are-for-jurors
@@ -127,4 +127,4 @@ Courier's refusals (`BUNDLE_HASH` on the device, flipped-byte `SignatureInvalid`
 > Each recipient's prekey bundle is bound on chain with ML-DSA-87 (`PrekeyDirectory`, checked by `pqcVerify`), so a relay that swaps in its own key is refused before a byte is sealed. Files are sealed on the device with ML-KEM-1024 + X25519 and a double ratchet; `MemoPay` pays in fUSD and stores only the ciphertext hash; `DeliveryReceipts` checks the recipient's ML-DSA-87 receipt.
 > Try it, no wallet: https://courier-fawn-psi.vercel.app/app/try. Do it for real (guest account in your browser, fund with QoreX or the faucet): https://courier-fawn-psi.vercel.app/app/try/live. Switch the relay to Lying and get `BUNDLE_HASH`; the page reads the registered ML-KEM key from chain (`IDENTITY_KEM`, `CARD`, `AEAD` refusals too). Public demo keys, hold nothing.
 > `npm run evidence` 35/35 · 66 TS + 40 Foundry tests
-> Repo: https://github.com/datharnu/courier · Video: https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view
+> Repo: https://github.com/datharnu/courier · Video: https://drive.google.com/file/d/1W8V97sZYxlGKS9SIkWBia1adGM0utpY2/view
