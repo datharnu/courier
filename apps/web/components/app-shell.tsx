@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { MessageSquare, ReceiptText, ShieldAlert, ShieldCheck, Users, Waypoints } from "lucide-react";
+import { MessageSquare, ReceiptText, ShieldAlert, ShieldCheck, Users, Waypoints, Zap } from "lucide-react";
 import { CourierMark } from "./brand-mark";
 import { ThemeToggle } from "./theme-toggle";
 
 const SECONDARY_LINKS = [
   { href: "/app/try", label: "Try it: lying relay", shortLabel: "Try it", icon: ShieldAlert },
+  { href: "/app/try/live", label: "Do it for real (testnet)", shortLabel: "Live", icon: Zap },
   { href: "/app/receipt", label: "Receipt", shortLabel: "Receipt", icon: ShieldCheck },
   { href: "/app/how", label: "How it works", shortLabel: "How", icon: Waypoints },
 ];
@@ -38,7 +39,10 @@ const THREADS = [
 ] as const;
 
 function isRouteActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+  if (pathname === href) return true;
+  if (!pathname.startsWith(`${href}/`)) return false;
+  // A more specific link (/app/try/live under /app/try) takes the highlight.
+  return !SECONDARY_LINKS.some((link) => link.href !== href && link.href.startsWith(`${href}/`) && (pathname === link.href || pathname.startsWith(`${link.href}/`)));
 }
 
 function SidebarThreads({ recorded }: { recorded: boolean }) {

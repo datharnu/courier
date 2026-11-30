@@ -10,7 +10,7 @@ Form-ready text for the project page, in the order of the form. Every address, h
 
 ## 2. Description
 
-When two QoreChain accounts exchange an invoice or a document, a relay has to carry it, and an untrusted relay can swap in its own key or store ciphertext to decrypt later. Courier delivers encrypted invoices and documents between QoreChain addresses and ties each one to its payment and delivery receipt on chain. Each recipient binds a prekey bundle to their address in `PrekeyDirectory` with an ML-DSA-87 signature; before encrypting, the sender checks the bundle against the chain, so a swapped key is refused before a byte is sealed. Files are sealed on the device with ML-KEM-1024 plus X25519 and a double ratchet. `MemoPay` pays the invoice in fUSD and stores only the ciphertext hash; `DeliveryReceipts` checks the recipient's ML-DSA-87 receipt on chain. Try it with no wallet: https://courier-fawn-psi.vercel.app/app/try. Switch the relay to Lying and watch the refusal (public demo keys that hold nothing).
+When two QoreChain accounts exchange an invoice or a document, a relay has to carry it, and an untrusted relay can swap in its own key or store ciphertext to decrypt later. Courier delivers encrypted invoices and documents between QoreChain addresses and ties each one to its payment and delivery receipt on chain. Each recipient binds a prekey bundle to their address in `PrekeyDirectory` with an ML-DSA-87 signature; before encrypting, the sender checks the bundle against the chain, so a swapped key is refused before a byte is sealed. Files are sealed on the device with ML-KEM-1024 plus X25519 and a double ratchet. `MemoPay` pays the invoice in fUSD and stores only the ciphertext hash; `DeliveryReceipts` checks the recipient's ML-DSA-87 receipt on chain. Try it with no wallet: https://courier-fawn-psi.vercel.app/app/try. Switch the relay to Lying and watch the refusal (public demo keys that hold nothing). Then do it for real: https://courier-fawn-psi.vercel.app/app/try/live makes a guest account in your browser, you fund it with test QOR from QoreX or the faucet, and it registers your ML-DSA-87 and ML-KEM-1024 keys, publishes your own bundle hash, receives an invoice sealed to it, and records your ML-DSA-87 delivery receipt on chain, every transaction signed in the browser.
 
 ## 3. How it's made
 
@@ -20,11 +20,11 @@ When two QoreChain accounts exchange an invoice or a document, a relay has to ca
 
 **QoreChain pieces.** QoreSeal (cards, KEM registry), QoreSign (receipts, SIWQ inbox sign-in), deploys and publishes in EVM windows opened by hybrid ML-DSA-87 transactions, keys registered with proof of possession, MCP in `npm run evidence`, QoreScan in `npm run cbom:check`.
 
-**Web.** Next.js: `/app/try` runs the real protocol in the browser and reads the registered ML-KEM key through a read-only same-origin proxy; `/app/receipt` verifies recorded signatures live.
+**Web.** Next.js: `/app/try` runs the real protocol in the browser and reads the registered ML-KEM key through a read-only same-origin proxy; `/app/try/live` signs real registrations, a bundle publish and a delivery receipt from a guest account in the browser (QoreX funds it); `/app/receipt` verifies recorded signatures live.
 
 **Testing.** 66 TypeScript and 40 Foundry tests; `npm run evidence` 45 passed, 0 failed on 28 November 2026 (each bundle renewal adds its transactions, so the count rises).
 
-**Limits.** No hosted relay (it can still drop traffic), bundles must be renewed every 7 days, no external audit.
+**Limits.** No hosted relay (it can still drop traffic; the relay runs in the page), bundles must be renewed every 7 days, no external audit. In `/app/try/live` the sender is the public demo vendor played by the page, and QoreX funds the guest but cannot sign Courier's ML-DSA-87 messages.
 
 README: "Judge it in 5 minutes", "Where the PQC checks are (for jurors)", "Credits".
 
@@ -41,7 +41,8 @@ Ticked (each is in a dependency file and imported):
 
 Unticked:
 
-- ❌ **QoreX integrations**, **Wallet adapter**: not in any `package.json`; the site sends nothing from a wallet (`docs/kits.md`).
+- ✅ **QoreX integrations**: `@qorechain/qorex-types` 0.1.0 in `apps/web/package.json`; `apps/web/lib/guest/qorex.ts` (`qorexSignAndBroadcast` of a `MsgSend` funds the `/app/try/live` guest; `getKey` names the visitor). Tick only once a funded QoreX run is recorded, or describe it as declared.
+- ❌ **Wallet adapter**: not used (no MetaMask path; `docs/kits.md`).
 - ❌ **create-qorechain-dapp**: not used (and never auto-verifies).
 - ❌ **RDK**, **Asset Kit**, **Chain bridge**, **Custody kit**, **Handles**, **PQ light client**: not referenced.
 
@@ -103,12 +104,14 @@ Same rows as the README [Proof table](https://github.com/datharnu/courier#proof-
 | **Renewal, 25 Nov 2026.** Vendor and Carol republished for 7 days (bundles `0x5df4ee05…ccd9`, `0xd54ddb68…4c57`) | vendor `0x62486d34f2f4d2d4e7e1e8f2e0da87dc1d65d3eacbb84c6f9f7e7955c2fc20dd`<br>Carol `0xebd5a0781f0e16a4f81b25fc2e7e02035fdc4127a44cca4aac81b828e511f41b` | vendor [explorer](https://explore.qore.network/tx/FB662EEF75BDCCE1C3DC9864E5FC2C52095979FC53F068DFE4E831C9B2C2977E) · [JSON](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=ethereum_tx.ethereumTxHash%3D%270x62486d34f2f4d2d4e7e1e8f2e0da87dc1d65d3eacbb84c6f9f7e7955c2fc20dd%27)<br>Carol [explorer](https://explore.qore.network/tx/E9EF00B4966D572B48171B77B1BAA27123CC000A156CA4E850386042D5CB5F3E) · [JSON](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=ethereum_tx.ethereumTxHash%3D%270xebd5a0781f0e16a4f81b25fc2e7e02035fdc4127a44cca4aac81b828e511f41b%27) |
 | **Renewal, 28 Nov 2026 (latest).** `/app/try` demo vendor republished with the same public prekeys (bundle `0x8355e5b35f5092975c3afb1432358e69110ee073505f34e13e152aaf44db9079`) | `0xf76aa9576b8e0530a70e63c0430df6819e2f07bd780603bab8c8a8769a29048b` | [explorer](https://explore.qore.network/tx/24615A9AFC851047FE6C7CF49CCBFE9C3CB1F99BC7BC08724702771CC91F855D) · [JSON](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=ethereum_tx.ethereumTxHash%3D%270xf76aa9576b8e0530a70e63c0430df6819e2f07bd780603bab8c8a8769a29048b%27) |
 
+**Browser guest run (to be filled after a real run).** https://courier-fawn-psi.vercel.app/app/try/live: ML-DSA-87 registration *pending* · ML-KEM-1024 registration *pending* · `PrekeyDirectory.publish` *pending* · `DeliveryReceipts.record` *pending*. Copy the hashes from the page's "Your transactions" list after a funded run.
+
 Courier's refusals (`BUNDLE_HASH` on the device, flipped-byte `SignatureInvalid` in `eth_call`) happen before broadcast and have no hash; reproduce them at https://courier-fawn-psi.vercel.app/app/try. Bundles last at most 7 days and are renewed with `npm run renew -- --send`; https://courier-fawn-psi.vercel.app/app/receipt reads the current bundles from chain.
 
 ## 7. Links
 
 - Repository (Apache-2.0): https://github.com/datharnu/courier
-- Live demo: https://courier-fawn-psi.vercel.app/app/try (catch a lying relay) · https://courier-fawn-psi.vercel.app/app/receipt (Verify all, live signatures) · https://courier-fawn-psi.vercel.app (home)
+- Live demo: https://courier-fawn-psi.vercel.app/app/try (catch a lying relay) · https://courier-fawn-psi.vercel.app/app/try/live (do it for real, your own testnet transactions) · https://courier-fawn-psi.vercel.app/app/receipt (Verify all, live signatures) · https://courier-fawn-psi.vercel.app (home)
 - Video (2:32): https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view
 - For judges:
   - Judge it in 5 minutes: https://github.com/datharnu/courier#judge-it-in-5-minutes
@@ -122,6 +125,6 @@ Courier's refusals (`BUNDLE_HASH` on the device, flipped-byte `SignatureInvalid`
 
 > **Courier** (Encrypted Apps): encrypted invoices and documents that get paid, between QoreChain addresses.
 > Each recipient's prekey bundle is bound on chain with ML-DSA-87 (`PrekeyDirectory`, checked by `pqcVerify`), so a relay that swaps in its own key is refused before a byte is sealed. Files are sealed on the device with ML-KEM-1024 + X25519 and a double ratchet; `MemoPay` pays in fUSD and stores only the ciphertext hash; `DeliveryReceipts` checks the recipient's ML-DSA-87 receipt.
-> Try it, no wallet: https://courier-fawn-psi.vercel.app/app/try. Switch the relay to Lying and get `BUNDLE_HASH`; the page reads the registered ML-KEM key from chain (`IDENTITY_KEM`, `CARD`, `AEAD` refusals too). Public demo keys, hold nothing.
+> Try it, no wallet: https://courier-fawn-psi.vercel.app/app/try. Do it for real (guest account in your browser, fund with QoreX or the faucet): https://courier-fawn-psi.vercel.app/app/try/live. Switch the relay to Lying and get `BUNDLE_HASH`; the page reads the registered ML-KEM key from chain (`IDENTITY_KEM`, `CARD`, `AEAD` refusals too). Public demo keys, hold nothing.
 > `npm run evidence` 35/35 · 66 TS + 40 Foundry tests
 > Repo: https://github.com/datharnu/courier · Video: https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view

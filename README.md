@@ -6,7 +6,7 @@ Courier delivers the invoice; the payment goes through `MemoPay`, which stores o
 
 Tola sends a confidential invoice (`INV-0007.json`, 84 bytes) to a vendor through an untrusted relay. When the relay tries to swap in a different prekey bundle, Courier catches the mismatch and refuses before sealing a single byte — and when the invoice is paid, only a 32-byte ciphertext hash touches the chain, never the text.
 
-[Demo video (2:32)](https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view) · [Try it: catch a lying relay](https://courier-fawn-psi.vercel.app/app/try) · [Live demo](https://courier-fawn-psi.vercel.app) · [Judge in 5 minutes](#judge-it-in-5-minutes) · [Run locally](#run-locally) · [What works today](#what-works-today)
+[Demo video (2:32)](https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view) · [Try it: catch a lying relay](https://courier-fawn-psi.vercel.app/app/try) · [Do it for real: your own testnet transactions](https://courier-fawn-psi.vercel.app/app/try/live) · [Live demo](https://courier-fawn-psi.vercel.app) · [Judge in 5 minutes](#judge-it-in-5-minutes) · [Run locally](#run-locally) · [What works today](#what-works-today)
 
 <p align="center">
   <a href="https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view"><img src="docs/video-cover.jpg" width="880" alt="Watch the Courier demo" /></a>
@@ -25,7 +25,7 @@ Why not an existing messenger or plain encrypted chat? Harvest-now, decrypt-late
 
 What is the biggest risk? Published prekey bundles expire after at most 7 days on chain and must be renewed (`npm run renew`), the relay can still drop or withhold traffic (its state now survives a restart, but availability is not protected), and one-way messages do not rekey until the peer replies (see [Known limits](#known-limits)).
 
-How can a judge try it right now? Open [courier-fawn-psi.vercel.app/app/try](https://courier-fawn-psi.vercel.app/app/try): a client and a vendor in one page send a message and an invoice file through an in-page relay, running Courier's real handshake and ratchet in the browser against the demo vendor's bundle hash on chain. Switch the relay to lying and the client refuses with `BUNDLE_HASH` before sealing anything. The two identities on that page are public demo keys (committed on purpose; they hold nothing). Or open [courier-fawn-psi.vercel.app/app/receipt](https://courier-fawn-psi.vercel.app/app/receipt) and click Verify all to check the vendor bundle, Carol's bundle, and the recorded delivery receipt live against QoreChain Diana with no wallet, or clone the repo and run `npm test` and `npm run evidence` (45 checks on 30 November 2026, 0 keys).
+How can a judge try it right now? Open [courier-fawn-psi.vercel.app/app/try](https://courier-fawn-psi.vercel.app/app/try): a client and a vendor in one page send a message and an invoice file through an in-page relay, running Courier's real handshake and ratchet in the browser against the demo vendor's bundle hash on chain. Switch the relay to lying and the client refuses with `BUNDLE_HASH` before sealing anything. The two identities on that page are public demo keys (committed on purpose; they hold nothing), and that page sends nothing. To produce real transaction hashes from the browser, open [/app/try/live](https://courier-fawn-psi.vercel.app/app/try/live): it makes a guest account in the page, you fund it with test QOR (QoreX or the faucet), and it registers the guest's ML-DSA-87 and ML-KEM-1024 keys, publishes the guest's own bundle hash to `PrekeyDirectory`, receives an invoice sealed to that bundle, and records the guest's ML-DSA-87 delivery receipt on `DeliveryReceipts`, all signed in the browser ([details](#the-apptrylive-guest-run-real-transactions-from-the-browser)). Or open [courier-fawn-psi.vercel.app/app/receipt](https://courier-fawn-psi.vercel.app/app/receipt) and click Verify all to check the vendor bundle, Carol's bundle, and the recorded delivery receipt live against QoreChain Diana with no wallet, or clone the repo and run `npm test` and `npm run evidence` (45 checks on 30 November 2026, 0 keys).
 
 ## Proof table
 
@@ -45,6 +45,7 @@ The on-chain artefacts behind the results above, on QoreChain Diana testnet (`qo
 | `/app/try` demo vendor registers its ML-KEM-1024 identity key (the key `/app/try` compares the bundle against) | `9D191E8D705D00650A733B4E82657472B25516694A90A5EDEA50F29CB258A58E` | [explorer](https://explore.qore.network/tx/9D191E8D705D00650A733B4E82657472B25516694A90A5EDEA50F29CB258A58E) · [JSON](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/9D191E8D705D00650A733B4E82657472B25516694A90A5EDEA50F29CB258A58E) |
 | `/app/try` demo vendor's first bundle publish (`0x0f13517a19a3a1df5a333553b0bff2384cb577cd076deac06a988a6fee4a4175`) | `0x823fea9cbc7db2deac4fbbad47871f10766a378d1447f700aeaa8c21d6d7b08d` | [explorer](https://explore.qore.network/tx/F95C6BE6BF5C90CE8124D90ABFE919D081749D356DF6C8459792E58C0C7B079A) · [JSON](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=ethereum_tx.ethereumTxHash%3D%270x823fea9cbc7db2deac4fbbad47871f10766a378d1447f700aeaa8c21d6d7b08d%27) |
 | **Renewal, 25 Nov 2026.** Vendor and Carol republished for 7 days (bundles `0x5df4ee05…ccd9`, `0xd54ddb68…4c57`) | vendor `0x62486d34f2f4d2d4e7e1e8f2e0da87dc1d65d3eacbb84c6f9f7e7955c2fc20dd`<br>Carol `0xebd5a0781f0e16a4f81b25fc2e7e02035fdc4127a44cca4aac81b828e511f41b` | vendor [explorer](https://explore.qore.network/tx/FB662EEF75BDCCE1C3DC9864E5FC2C52095979FC53F068DFE4E831C9B2C2977E) · [JSON](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=ethereum_tx.ethereumTxHash%3D%270x62486d34f2f4d2d4e7e1e8f2e0da87dc1d65d3eacbb84c6f9f7e7955c2fc20dd%27)<br>Carol [explorer](https://explore.qore.network/tx/E9EF00B4966D572B48171B77B1BAA27123CC000A156CA4E850386042D5CB5F3E) · [JSON](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=ethereum_tx.ethereumTxHash%3D%270xebd5a0781f0e16a4f81b25fc2e7e02035fdc4127a44cca4aac81b828e511f41b%27) |
+| **Browser guest run (`/app/try/live`), to be filled after a real run.** A guest account made in the browser registers its keys, publishes its own bundle hash, and records its own ML-DSA-87 receipt. *Not run on chain yet: no hash is claimed here until one exists.* | ML-DSA-87 registration: *pending*<br>ML-KEM-1024 registration: *pending*<br>`PrekeyDirectory.publish`: *pending*<br>`DeliveryReceipts.record`: *pending* | *pending* |
 | **Renewal, 28 Nov 2026 (latest).** `/app/try` demo vendor republished with the same public prekeys (bundle `0x8355e5b35f5092975c3afb1432358e69110ee073505f34e13e152aaf44db9079`) | `0xf76aa9576b8e0530a70e63c0430df6819e2f07bd780603bab8c8a8769a29048b` | [explorer](https://explore.qore.network/tx/24615A9AFC851047FE6C7CF49CCBFE9C3CB1F99BC7BC08724702771CC91F855D) · [JSON](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=ethereum_tx.ethereumTxHash%3D%270xf76aa9576b8e0530a70e63c0430df6819e2f07bd780603bab8c8a8769a29048b%27) |
 
 Courier's refusals have no transaction hash by design: a swapped bundle is refused on the device with `BUNDLE_HASH` before anything is sealed, and a publish or receipt with one flipped signature byte reverts `SignatureInvalid` (`0x37e8456b`) in `eth_call` before broadcast. Reproduce them live on [/app/try](https://courier-fawn-psi.vercel.app/app/try) (switch the relay to Lying). Bundles last at most 7 days and are renewed with `npm run renew -- --send`; the live pages read `current()` from chain, so the current bundle and expiry are whatever the latest renewal set ([renewal record](#evidence-bundle-renewal-calendar-through-judging)).
@@ -62,16 +63,17 @@ Courier's refusals have no transaction hash by design: a swapped bundle is refus
 7. [What works today](#what-works-today)
 8. [Known limits](#known-limits)
 9. [The /app/try demo (public demo keys)](#the-apptry-demo-public-demo-keys)
-10. [Run locally](#run-locally)
-11. [Repository map](#repository-map)
-12. [Roadmap](#roadmap)
-13. [Built during the hackathon](#built-during-the-hackathon)
-14. [Credits](#credits)
-15. [AI disclosure](#ai-disclosure)
-16. [Evidence: testnet addresses](#evidence-testnet-addresses)
-17. [Evidence: directory, exchange, MemoPay, group, and Escrow carry](#evidence-directory-exchange-memopay-group-and-escrow-carry)
-18. [Evidence: bundle renewal calendar through judging](#evidence-bundle-renewal-calendar-through-judging)
-19. [Evidence: design decisions and cost breakdown](#evidence-design-decisions-and-cost-breakdown)
+10. [The /app/try/live guest run (real transactions from the browser)](#the-apptrylive-guest-run-real-transactions-from-the-browser)
+11. [Run locally](#run-locally)
+12. [Repository map](#repository-map)
+13. [Roadmap](#roadmap)
+14. [Built during the hackathon](#built-during-the-hackathon)
+15. [Credits](#credits)
+16. [AI disclosure](#ai-disclosure)
+17. [Evidence: testnet addresses](#evidence-testnet-addresses)
+18. [Evidence: directory, exchange, MemoPay, group, and Escrow carry](#evidence-directory-exchange-memopay-group-and-escrow-carry)
+19. [Evidence: bundle renewal calendar through judging](#evidence-bundle-renewal-calendar-through-judging)
+20. [Evidence: design decisions and cost breakdown](#evidence-design-decisions-and-cost-breakdown)
 
 ---
 
@@ -119,6 +121,8 @@ Everything below runs on QoreChain Diana (`qorechain-diana`, EVM chain ID `9800`
 1. Browser lying-relay demo (no wallet, no setup): open [courier-fawn-psi.vercel.app/app/try](https://courier-fawn-psi.vercel.app/app/try), click Send message and invoice, then switch the relay to Lying and send again. The page reads `PrekeyDirectory.current(courier-demo-vendor)` and the demo client's ML-DSA-87 key from QoreChain Diana; everything else runs in the page. If the demo bundle has expired, the page says so and the client refuses with `BUNDLE_EXPIRED`. See [The /app/try demo](#the-apptry-demo-public-demo-keys).
 
    *What it can't show:* the two identities are public demo keys that anyone can sign as, the relay runs inside the page rather than as a hosted service, every run uses the vendor's last-resort prekey (one-time prekeys are covered by the CLI tests and the recorded exchange), and no transaction is sent.
+
+   **Do it for real (about 1.5 test QOR, about 5 minutes):** open [/app/try/live](https://courier-fawn-psi.vercel.app/app/try/live), click Create a guest account, fund the shown `qor1` address from QoreX (Send from QoreX) or the [QoreChain dashboard faucet](https://dashboard.qorechain.io/faucet), then click through steps 3 to 6. Each step shows its cost first, each refusal the contract gives in `eth_call` (`SignatureInvalid` for a flipped signature byte, `AlreadyRecorded` for a repeated receipt), and each transaction hash with explorer and JSON links. Switch its relay to Lying in step 5 to see `BUNDLE_HASH` or `CARD` against your own bundle. See [the guest run](#the-apptrylive-guest-run-real-transactions-from-the-browser) for what is real and what the page plays.
 2. Browser replay and live signature verification (no wallet, no setup): open [courier-fawn-psi.vercel.app/app/receipt](https://courier-fawn-psi.vercel.app/app/receipt) and click Verify all to check the vendor bundle publish, Carol's bundle publish, and delivery receipt `0x3dfdb6bd…566a89` directly against QoreChain Diana without calling the relay or holding a key.
 
    *What it can't show:* it checks the recorded bundles and receipt; delivering and receipting a new message needs the local relay (step 5).
@@ -166,11 +170,11 @@ The [builder FAQ](https://build.qorechain.io/faq) scores every track on the same
 
 | Criterion (weight) | Where to check it (in about a minute) | Honest limit |
 | --- | --- | --- |
-| **Works as described (25%)** | Open [/app/try](https://courier-fawn-psi.vercel.app/app/try), click Send message and invoice, then switch the relay to Lying: refused with `BUNDLE_HASH`, 0 bytes sealed. Open [/app/receipt](https://courier-fawn-psi.vercel.app/app/receipt) and click Verify all. From a clone, `npm run evidence` prints **45 passed, 0 failed** (no keys; 30 November 2026, and each bundle renewal adds its transactions) and `npm test` runs 66 TypeScript tests and 40 Foundry tests, 0 failed. Full path: [Judge it in 5 minutes](#judge-it-in-5-minutes). | The relay runs in the page (`/app/try`) or on `127.0.0.1`; there is no hosted relay. Bundles last at most 7 days, so live `current()` checks depend on renewals: each bundle is republished with `npm run renew -- --send` before it expires, and the live pages read `current()` from chain ([renewal record](#evidence-bundle-renewal-calendar-through-judging)). |
-| **QoreChain tech usage (25%)** | `PrekeyDirectory` `0x3d9a…9c2d`, `DeliveryReceipts` `0x06b5…cb56` and `MemoPay` `0x0fef…d98c` ([addresses](#evidence-testnet-addresses)). `pqcVerify` / `pqcKeyStatus` call sites: [Where the PQC checks are](#where-the-pqc-checks-are-for-jurors). ML-DSA-87 key registration with proof of possession (`5AAF1F86…`, `9D4C276F…`) and an ML-KEM-1024 key in the chain's KEM registry (`9D191E8D…`), both read live by `/app/try`. Deploys, bundle publishes and the payment run in EVM windows opened by hybrid ML-DSA-87 transactions; fUSD paid through `MemoPay.pay` (`0xad3500fd…`). QoreSeal and QoreSign in `src/ts/`, Sign In With QoreChain on the relay inbox (`src/ts/relay.ts`), `@qorechain/mcp` in `npm run evidence`, QoreScan in `npm run cbom:check`. Hashes: [Evidence](#evidence-directory-exchange-memopay-group-and-escrow-carry), [demo identities](#the-apptry-demo-public-demo-keys). | All of this is on the Diana testnet. The pool 2 swap (`89BC9AAB…`) only bought fUSD for the `MemoPay` run, and SIWQ is an off-chain check. The deployer `spike` is shared by all four Haven entries, so a project-page badge proven by its transactions (for example smart accounts, which Courier does not use) does not by itself mean Courier uses that feature. |
+| **Works as described (25%)** | Open [/app/try](https://courier-fawn-psi.vercel.app/app/try), click Send message and invoice, then switch the relay to Lying: refused with `BUNDLE_HASH`, 0 bytes sealed. Open [/app/receipt](https://courier-fawn-psi.vercel.app/app/receipt) and click Verify all. From a clone, `npm run evidence` prints **45 passed, 0 failed** (no keys; 30 November 2026, and each bundle renewal adds its transactions) and `npm test` runs 66 TypeScript tests and 40 Foundry tests, 0 failed. [/app/try/live](https://courier-fawn-psi.vercel.app/app/try/live) produces your own testnet transactions from the browser (register, publish, receipt), after you fund a guest account with about 1.5 test QOR. Full path: [Judge it in 5 minutes](#judge-it-in-5-minutes). | The relay runs in the page (`/app/try`) or on `127.0.0.1`; there is no hosted relay. Bundles last at most 7 days, so live `current()` checks depend on renewals: each bundle is republished with `npm run renew -- --send` before it expires, and the live pages read `current()` from chain ([renewal record](#evidence-bundle-renewal-calendar-through-judging)). |
+| **QoreChain tech usage (25%)** | `PrekeyDirectory` `0x3d9a…9c2d`, `DeliveryReceipts` `0x06b5…cb56` and `MemoPay` `0x0fef…d98c` ([addresses](#evidence-testnet-addresses)). `pqcVerify` / `pqcKeyStatus` call sites: [Where the PQC checks are](#where-the-pqc-checks-are-for-jurors). ML-DSA-87 key registration with proof of possession (`5AAF1F86…`, `9D4C276F…`) and an ML-KEM-1024 key in the chain's KEM registry (`9D191E8D…`), both read live by `/app/try`. Deploys, bundle publishes and the payment run in EVM windows opened by hybrid ML-DSA-87 transactions; fUSD paid through `MemoPay.pay` (`0xad3500fd…`). In the browser, [/app/try/live](https://courier-fawn-psi.vercel.app/app/try/live) signs the same kinds of transaction from a guest account (`EthNativeSigner` from `@qorechain/sdk`: classical registration with proof of possession, hybrid `MsgRegisterKEMKey`, hybrid scoped-window open and close) and funds it through QoreX (`@qorechain/qorex-types`, `qorexSignAndBroadcast` of a `MsgSend`). QoreSeal and QoreSign in `src/ts/`, Sign In With QoreChain on the relay inbox (`src/ts/relay.ts`), `@qorechain/mcp` in `npm run evidence`, QoreScan in `npm run cbom:check`. Hashes: [Evidence](#evidence-directory-exchange-memopay-group-and-escrow-carry), [demo identities](#the-apptry-demo-public-demo-keys). | All of this is on the Diana testnet. The pool 2 swap (`89BC9AAB…`) only bought fUSD for the `MemoPay` run, and SIWQ is an off-chain check. The deployer `spike` is shared by all four Haven entries, so a project-page badge proven by its transactions (for example smart accounts, which Courier does not use) does not by itself mean Courier uses that feature. |
 | **Post-quantum correctness and security (20%)** | Handshake: four X25519 terms plus ML-KEM-1024 encapsulation to a one-time prekey, never to the long-term identity KEM key ([How it works](#how-it-works), `docs/protocol.md`). Bundle hashes are bound by ML-DSA-87 on chain; a flipped signature byte reverts `SignatureInvalid` (`0x37e8456b`). The bundle's identity ML-KEM key must match the chain registry (`IDENTITY_KEM`), and the X25519 key must come in a card signed by the registered ML-DSA-87 key (`CARD`). Reordered, duplicated, replayed or tampered ratchet messages are refused with `COUNTER` or `AEAD` (`test/ts/ratchet-refusals.test.ts`). `npm run cbom:check` passes (no `ecrecover`; its self-test catches the fixture). [`THREAT_MODEL.md`](THREAT_MODEL.md), [Where each attack or failure stops](#where-each-attack-or-failure-stops). | Hybrid design: X25519 and XChaCha20-Poly1305 are classical parts. No external audit. One-way traffic does not rekey until the peer replies; when all one-time prekeys are used (and on every `/app/try` run) the last-resort prekey is reused; no skipped-message recovery. The relay can still drop or withhold traffic. See [Known limits](#known-limits). |
 | **Originality (15%)** | Recipient prekey bundles are bound to QoreChain addresses on chain with ML-DSA-87, so there is no operator key server to trust. The registered ML-KEM-1024 key is checked against the chain's registry in the browser before anything is sealed. Anyone can switch the relay to Lying on `/app/try` and watch the refusal. Delivery receipts and `MemoPay`'s ciphertext-hash-only payments tie a message to its payment, and in the recorded Haven Escrow carry the release followed the client's Courier receipt on `DeliveryReceipts`. | The handshake and ratchet follow published designs (X3DH/PQXDH, Double Ratchet, sparse post-quantum ratchet; see [Credits](#credits)). The new part is where the keys are vouched for and what the message is tied to, not a new primitive. |
-| **Clarity, UX and documentation (15%)** | [Demo video (2:32)](https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view); [Judge it in 5 minutes](#judge-it-in-5-minutes); `/app/try` shows each comparison as "chain says / relay sent"; [`THREAT_MODEL.md`](THREAT_MODEL.md), `docs/protocol.md`, [Repository map](#repository-map), [Known limits](#known-limits). | The video is a motion-graphics explainer with synthetic narration, not a screen recording of a live session. The `/app/try` identities are public demo keys (on purpose); browser-side publishing of a visitor's own bundle is not built. |
+| **Clarity, UX and documentation (15%)** | [Demo video (2:32)](https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view); [Judge it in 5 minutes](#judge-it-in-5-minutes); `/app/try` shows each comparison as "chain says / relay sent"; [`THREAT_MODEL.md`](THREAT_MODEL.md), `docs/protocol.md`, [Repository map](#repository-map), [Known limits](#known-limits). | The video is a motion-graphics explainer with synthetic narration, not a screen recording of a live session. The `/app/try` identities are public demo keys (on purpose). `/app/try/live` publishes a visitor's own bundle from the browser, but its sender is still the public demo vendor played by the page, and no live run of it is recorded in this README yet. |
 
 ### Track requirements
 
@@ -216,11 +220,11 @@ All ML-DSA-87 checks go through the vendored kit `haven-pq-kit` (git submodule `
 
 ### Built, not observed
 
-- Browser-side bundle publishing for guest judges: not built; `/app/try` uses two fixed public demo identities instead.
+- Browser guest run, `/app/try/live` (30 November 2026): a guest account made in the browser registers its ML-DSA-87 key (proof of possession) and ML-KEM-1024 key, publishes its own bundle hash to `PrekeyDirectory` in a scoped EVM window, receives an invoice sealed to that bundle, and records its own delivery receipt on `DeliveryReceipts`. Tested end to end against a stateful mocked chain that checks every ML-DSA-87 signature with `pqVerify` (`apps/web/e2e/try-guest.spec.ts`), and its read path against the live chain with nothing sent (`COURIER_LIVE=1 npx playwright test e2e/try-guest-live.spec.ts`, a fresh unfunded guest is stopped before signing). No funded run on QoreChain Diana is recorded yet; the Proof table row says *pending* until one is.
 
 ### Deliberately absent
 
-- Durable hosted relay: the relay runs on `127.0.0.1` for local demos; `npm run relay` keeps its state in one local JSON file, not a hosted, replicated queue.
+- Durable hosted relay: the relay runs on `127.0.0.1` for local demos, and inside the page on `/app/try` and `/app/try/live`; `npm run relay` keeps its state in one local JSON file, not a hosted, replicated queue.
 - Skipped-message key storage: dropped messages stall that direction rather than caching old keys.
 - Retroactive history erasure on group removal: removed members retain messages and files they already decrypted.
 - QCAI dashboard audit: not run on Courier contracts.
@@ -235,6 +239,8 @@ All ML-DSA-87 checks go through the vendored kit `haven-pq-kit` (git submodule `
 - One-way talking without replies: no ML-KEM ratchet step completes until the peer replies; until then, messages rely on the symmetric chain.
 - Last-resort prekey exposure: if all 20 one-time prekeys are exhausted, handshakes fall back to the last-resort prekey until the next bundle rotation.
 - No skipped-message recovery: counters must match strictly; one lost message requires restarting that direction.
+- `/app/try/live` guest run: the guest's recovery phrase and prekey secrets are kept in the browser's `localStorage` (download a backup, or Forget); anyone with access to that browser can spend its test QOR. The sender is the public demo vendor played by the page, and the relay runs in the page. The guest needs about 1.5 test QOR (QoreX or the faucet); no server pays. The page reads and broadcasts through same-origin rewrites (`/qore-rest/…` for the guest's account, balance, PQC status, EVM window and transactions; `/qore-rpc` for `broadcast_tx_sync`) because the REST and Tendermint RPC endpoints send no CORS headers.
+- QoreX: QoreX funds the guest and identifies the visitor, but it cannot make Courier's signatures. Its injected API (`listAccounts`, `connectProofPicksAccount`, `executeRequest`, `signAndBroadcast`) offers no arbitrary-bytes ML-DSA-87 signing, which `PrekeyDirectory.publish` and `DeliveryReceipts.record` need for `pqcVerify`; its EVM provider is a classical secp256k1 signer that answers some methods "not yet supported" (code 4200) and does not open a scoped EVM window; and a wallet does not hold Courier's ML-KEM-1024 and X25519 device secrets. So those steps are signed by the guest keys in the browser.
 - Forwarded invoices: a vendor's signature binds the payee, not the messenger sender, so a forwarded invoice still verifies (payout stays locked to the signed payee).
 - Safety numbers: SHA-256 based; not compatible with Signal's SHA-512 safety numbers.
 
@@ -276,6 +282,25 @@ That first publish set an expiry of `1796041377` (30 November 2026, 12:22 UTC). 
 
 ---
 
+## The /app/try/live guest run (real transactions from the browser)
+
+[/app/try/live](https://courier-fawn-psi.vercel.app/app/try/live) is the same protocol as `/app/try`, but the visitor's side is a real account and every step lands on QoreChain Diana. Every transaction is signed in the browser by a guest account the page makes; no server holds a key or pays a fee, and the page refuses to send from `spike`, the recorded owners, or the demo identities (`isProjectAccount` in `apps/web/lib/guest/plan.ts`).
+
+| Step | What happens | Transactions (signed in the browser) | Cost shown first |
+| --- | --- | --- | --- |
+| 1. Guest account | A 24-word phrase made in the page; the account, ML-DSA-87, ML-KEM-1024 and X25519 keys derived from it. Kept in `localStorage`; Back up (download), Show phrase, Forget. | none | — |
+| 2. Fund | Send from QoreX (`qorexSignAndBroadcast` of a `MsgSend`; QoreX shows and signs it) or paste the `qor1` address into the dashboard faucet. The page reads the balance and stops any step the balance cannot cover. | QoreX `MsgSend` (from the visitor's own wallet) | suggested 1.5 QOR |
+| 3. Register keys | ML-DSA-87 with proof of possession (classical-signed, as the chain requires), then the ML-KEM-1024 identity key (hybrid-signed). | 2 Cosmos transactions | 0.18 QOR each |
+| 4. Publish bundle | A fresh bundle (20 one-time entries) is made in the page; `(9800, directory, you, hash, expiry)` is signed with ML-DSA-87. First a flipped-byte copy goes to `eth_call` and must be refused `SignatureInvalid`. | hybrid window open, `PrekeyDirectory.publish`, hybrid window close | about 0.393 QOR (up to 0.56) |
+| 5. Receive | The public demo vendor (played by the page) reads **your** `current()`, KEM registry key and ML-DSA-87 key from chain and seals `INV-0042` to your one-time entry 0; you open it with secrets only your browser holds, and that entry's secrets are wiped. Relay can be set to Lying: refused `BUNDLE_HASH` or `CARD`. | none | free |
+| 6. Receipt | You sign `(courier.receipt.v1, 9800, conversation, 0, keccak256(ciphertext), you)` with ML-DSA-87. Flipped byte refused `SignatureInvalid` in `eth_call`; after recording, `receipt()` is read back and a second record is refused `AlreadyRecorded`. | hybrid window open, `DeliveryReceipts.record`, hybrid window close | about 0.393 QOR (up to 0.56) |
+
+What is real: every transaction above and every refusal (the contracts' own answers to `eth_call`); the guest's bundle and one-time prekeys, which are private to the browser and so stay one-time (unlike `/app/try`, which always uses the public last-resort prekey); the handshake, which is `src/ts` code. What the page plays: the sender (the public demo vendor, whose first-message signature is still checked against its on-chain ML-DSA-87 key) and the relay (in the page). No payment is made.
+
+Code: `apps/web/lib/guest/` (`plan.ts` costs and links, `store.ts` local storage, `exchange.ts` protocol steps, `chain.ts` reads, broadcasts and the scoped window, `run.ts` step order, `qorex.ts` QoreX), `apps/web/components/guest-run.tsx`. The browser chain code is adapted from Haven Escrow's practice desk (same author). Tests: `apps/web/lib/guest/guest.test.ts` (vitest: costs, storage, the full seal/open/replay/receipt loop, lying-relay refusals), `apps/web/e2e/try-guest.spec.ts` (Playwright: the whole run against a stateful mocked chain that verifies each ML-DSA-87 signature with `pqVerify`), `apps/web/e2e/try-guest-live.spec.ts` (live chain, reads only, `COURIER_LIVE=1`).
+
+---
+
 ## Run locally
 
 Prerequisites: Node 22 and Foundry (`forge`).
@@ -308,6 +333,7 @@ Live scripts (`npm run live`, `npm run deploy:directory`, `npm run deploy:memopa
 | `src/ts/` | X25519 + ML-KEM-1024 handshake, double ratchet, client, groups, invoices, safety numbers |
 | `scripts/` | Local relay (file-backed), live exchange, live group, deploy, `renew-bundles.ts`, `evidence.ts` (45 checks on 30 Nov 2026), `cbom.ts` |
 | `apps/web/` | Next.js replay, live browser receipt/bundle verifier, and the `/app/try` lying-relay demo (`https://courier-fawn-psi.vercel.app`) |
+| `apps/web/lib/guest/`, `apps/web/components/guest-run.tsx` | The `/app/try/live` guest run: guest account, QoreX funding, browser-signed registration, publish and receipt |
 | `apps/web/lib/protocol/` | Copies of the six browser-safe `src/ts` protocol files (`npm run web:sync`, checked in CI) |
 | `apps/web/fixtures/demo/identities.json` | The two public demo identities for `/app/try` (secret keys public on purpose) |
 | `test/` & `test/ts/` | Foundry unit + invariant tests (`PrekeyDirectory`, `MemoPay`, `DeliveryReceipts`) and `node:test` protocol, ratchet-refusal, lying-relay, and relay-persistence tests |
@@ -319,7 +345,7 @@ Live scripts (`npm run live`, `npm run deploy:directory`, `npm run deploy:memopa
 ## Roadmap
 
 1. Renew the vendor, Carol and demo-vendor bundles on schedule through judging. The [demo video](https://drive.google.com/file/d/1P5WucUYNApsJwSpqOjGl3RPNHud-PMBK/view) (2:32) is done.
-2. Browser guest flow: `/app/try` runs the protocol in the browser with two public demo identities; next, let visitors publish their own ephemeral browser bundles.
+2. Browser guest flow: `/app/try/live` lets a visitor publish their own bundle and record their own receipt from the browser; next, let two guests message each other (a guest as the sender too) through a hosted relay, and record a funded live run in the Proof table.
 3. Durable relay: replace the single local state file with hosted, replicated queues.
 4. External audit: audit `PrekeyDirectory`, `MemoPay`, `DeliveryReceipts`, and the TypeScript ratchet before mainnet use.
 
@@ -346,6 +372,7 @@ Built from the repository's dependency files: `package.json`, `apps/web/package.
 - `@qorechain/qorescan` 0.1.0 (Apache-2.0, dev), used by `npm run cbom:check`
 - viem 2.47.6 (MIT), root and web app
 - `@cosmjs/stargate` 0.39.0 (Apache-2.0)
+- Web app (`/app/try/live`): `@qorechain/sdk` 0.14.0, `@qorechain/evm` 0.14.0, `@qorechain/qorex-types` 0.1.0 (Apache-2.0), `cosmjs-types` 0.9.0 (Apache-2.0)
 
 **Post-quantum and crypto libraries**
 - `haven-pq-kit` v0.1.0 (Apache-2.0): git submodule `lib/haven-pq-kit` at commit `9fe7ac289f512e39bce6a2d5e31baeb98195519c`, and the npm dependency `github:datharnu/haven-pq-kit#v0.1.0` ([repository](https://github.com/datharnu/haven-pq-kit)). Its `PqAuth` interface follows the public design of [`qore-pq-kit`](https://github.com/Adityaakr/qore-pq-kit) by Adityaakr, Apache-2.0.
@@ -376,6 +403,8 @@ Built from the repository's dependency files: `package.json`, `apps/web/package.
 ## AI disclosure
 
 Written across Cursor agent sessions (Claude, including Claude Opus 5.5 on 20 Nov 2026) under human direction, with the human approving every network transaction, commit, and push; later README restructuring used Antigravity. The `/app/try` page, the demo identity and publish scripts, and the copy repositioning were written with Claude Opus 5.5 on 23 November 2026 under the same rule: no transaction was sent. Human decisions included fail-closed rules, strict counter matching (no skipped-message keys), keeping `MemoPay` separate from Steward's `PayGate`, using `haven-pq-kit` v0.1.0, and adding `courier-carol` for the group run. Bugs caught and fixed during development included signing the `spent` prekey list on republish, adding relay instance IDs for restart detection, and routing the swapped-key test through the real REST proxy.
+
+The `/app/try/live` guest run (30 November 2026) was written with Claude Code (Claude Opus 5.5) under the same rule: no transaction was sent while building it; its tests use a mocked chain or read the live chain only.
 
 The demo video (23 November 2026) was built in Remotion with Claude Code (Claude Opus 5.5) from this README's recorded evidence, and the human reviewed and approved every script. Its narration is a synthetic ElevenLabs voice; the background track is Mixkit's "Vastness".
 

@@ -35,7 +35,7 @@ async function call(rpc: Rpc, to: Address, data: Hex): Promise<Hex> {
 }
 
 /** A registered, possession-proven ML-DSA-87 key, or null. */
-async function mldsaKey(rpc: Rpc, account: string): Promise<Uint8Array | null> {
+export async function mldsaKey(rpc: Rpc, account: string): Promise<Uint8Array | null> {
   try {
     const status = decodeFunctionResult({
       abi: pqcAbi,

@@ -25,11 +25,34 @@ const csp = [
 const QORE_REST = "https://api-testnet.qore.host";
 const QOR_ADDRESS = "qor1[02-9ac-hj-np-z]{38}";
 
+/**
+ * /app/try/live (the guest run) also needs, for the guest's own qor1 address only:
+ *  - reads: the account (number and sequence), its uqor balance, its PQC status, its EVM window, the
+ *    protocol features (sign-bytes version), and a transaction by hash or by EVM hash (for receipts and
+ *    explorer links);
+ *  - one write: POST /qore-rpc, which forwards a JSON-RPC body (the page sends only broadcast_tx_sync of a
+ *    transaction the guest signed in the browser) to the public Tendermint RPC.
+ * The server adds no key, no token and no funds; it is the same public node a CLI talks to.
+ * Pattern from Haven Escrow's practice desk (haven/escrow/apps/web/next.config.ts).
+ */
+const TX_HASH = "[0-9A-Fa-f]{64}";
+
 const nextConfig: NextConfig = {
   agentRules: false,
   turbopack: { root: process.cwd() },
   async rewrites() {
-    return [{ source: `/chain-rest/kem/:address(${QOR_ADDRESS})`, destination: `${QORE_REST}/qorechain/pqc/v1/kem/:address` }];
+    return [
+      { source: `/chain-rest/kem/:address(${QOR_ADDRESS})`, destination: `${QORE_REST}/qorechain/pqc/v1/kem/:address` },
+      { source: `/qore-rest/cosmos/auth/v1beta1/accounts/:address(${QOR_ADDRESS})`, destination: `${QORE_REST}/cosmos/auth/v1beta1/accounts/:address` },
+      { source: `/qore-rest/cosmos/bank/v1beta1/balances/:address(${QOR_ADDRESS})`, destination: `${QORE_REST}/cosmos/bank/v1beta1/balances/:address` },
+      { source: `/qore-rest/qorechain/pqc/v1/account/:address(${QOR_ADDRESS})`, destination: `${QORE_REST}/qorechain/pqc/v1/account/:address` },
+      { source: `/qore-rest/qorechain/pqc/v1/evm_window/:address(${QOR_ADDRESS})`, destination: `${QORE_REST}/qorechain/pqc/v1/evm_window/:address` },
+      { source: "/qore-rest/qorechain/pqc/v1/protocol_features", destination: `${QORE_REST}/qorechain/pqc/v1/protocol_features` },
+      { source: `/qore-rest/cosmos/tx/v1beta1/txs/:hash(${TX_HASH})`, destination: `${QORE_REST}/cosmos/tx/v1beta1/txs/:hash` },
+      { source: "/qore-rest/cosmos/tx/v1beta1/txs", destination: `${QORE_REST}/cosmos/tx/v1beta1/txs` },
+      { source: "/qore-rest/cosmos/upgrade/v1beta1/applied_plan/:name([a-z0-9.-]{1,40})", destination: `${QORE_REST}/cosmos/upgrade/v1beta1/applied_plan/:name` },
+      { source: "/qore-rpc", destination: "https://rpc-testnet.qore.host/" },
+    ];
   },
   async headers() {
     return [

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { TryDemo } from "@/components/try-demo";
 
 export const metadata: Metadata = { title: "Courier · Catch a lying relay" };
@@ -14,6 +15,13 @@ export default function TryPage() {
           encryption are Courier&rsquo;s protocol code from <code className="font-mono text-[13px]">src/ts</code>, running here. The
           vendor&rsquo;s bundle hash and the client&rsquo;s ML-DSA-87 key are read from QoreChain testnet. Make the relay lie and watch the
           client refuse.
+        </p>
+        <p className="mt-3 max-w-[68ch] text-[14px]">
+          This page sends nothing. To produce your own transactions (register keys, publish your bundle, record a receipt, all signed in this browser),{" "}
+          <Link className="font-semibold text-brand underline" href="/app/try/live" data-testid="live-link">
+            do it for real
+          </Link>
+          .
         </p>
       </div>
       <TryDemo />
