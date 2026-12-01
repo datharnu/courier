@@ -42,7 +42,7 @@ The first run was on 19 Nov 2026 at 20:47 UTC.
 
 The vendor's client then erased entry 1's secrets from `~/.haven/courier/steward-vendor.prekeys.json`.
 
-That first publish was set to expire on 26 Nov 2026, 20:11 UTC; bundles last at most 7 days, so it was renewed before then (25 Nov 2026, `0x62486d34f2f4d2d4e7e1e8f2e0da87dc1d65d3eacbb84c6f9f7e7955c2fc20dd`, in `deployments/renewals.json`) and is renewed again before each expiry. Run `npm run renew` (a read-only dry run) to see each current expiry and what is due, then `npm run renew -- --send`. It publishes a new bundle for each owner inside the window and appends the new hash to `deployments/renewals.json`, leaving this file's recorded publish untouched. (`npm run deploy:directory` also publishes, but rewrites this file.) The secret half of the bundle is in `~/.haven/courier/steward-vendor.prekeys.json`, mode 0600, outside the repository.
+That first publish was set to expire on 26 Nov 2026, 20:11 UTC; bundles last at most 7 days, so it was renewed before then (25 Nov 2026, `0x62486d34f2f4d2d4e7e1e8f2e0da87dc1d65d3eacbb84c6f9f7e7955c2fc20dd`, and again 1 Dec 2026, `0xb66fd807acc54947360d06dcc2695c24806911ac4386d0cecde7c42eed43717c`, both in `deployments/renewals.json`) and is renewed again before each expiry. Run `npm run renew` (a read-only dry run) to see each current expiry and what is due, then `npm run renew -- --send`. It publishes a new bundle for each owner inside the window and appends the new hash to `deployments/renewals.json`, leaving this file's recorded publish untouched. (`npm run deploy:directory` also publishes, but rewrites this file.) The secret half of the bundle is in `~/.haven/courier/steward-vendor.prekeys.json`, mode 0600, outside the repository.
 
 ## MemoPay
 
@@ -87,7 +87,7 @@ The vendor then sent an invoice through the relay. The memo names INV-0007 and t
 | steward-vendor | `qor17zwvy05e9fzerfzksdkhygm92wvapwusvh4zfv` | `0xf09cc23e992a4591a456836d7223655399d0bb90` |
 | courier-carol, removed | `qor1tacy6fv8x0jveznhdmyrqc2yep83awk07v3tf4` | `0x5f704d258733e4cc8a776ec8306144c84f1ebacf` |
 
-Carol published bundle `0x157c35bd5c1ffd5eb7606d33bc93183096184fc438155048e5d5bd5f07dbf6f0`. The directory read back the same hash, expiry `1795779952` (27 Nov 2026, 11:45 UTC), and `live = true`. It was renewed on 25 Nov 2026 (`0xebd5a0781f0e16a4f81b25fc2e7e02035fdc4127a44cca4aac81b828e511f41b`, in `deployments/renewals.json`).
+Carol published bundle `0x157c35bd5c1ffd5eb7606d33bc93183096184fc438155048e5d5bd5f07dbf6f0`. The directory read back the same hash, expiry `1795779952` (27 Nov 2026, 11:45 UTC), and `live = true`. It was renewed on 25 Nov 2026 (`0xebd5a0781f0e16a4f81b25fc2e7e02035fdc4127a44cca4aac81b828e511f41b`) and 1 Dec 2026 (`0xab34b03fd0894e93804b5e6bced0bc7ab51fc42f4e66127cccb146029a86af8b`), both in `deployments/renewals.json`.
 
 | Step | Hash | Gas used |
 | --- | --- | --- |
