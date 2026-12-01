@@ -26,7 +26,7 @@ When two QoreChain accounts exchange an invoice or a document, a relay has to ca
 
 **Limits.** No hosted relay (it can still drop traffic; the relay runs in the page), bundles must be renewed every 7 days, no external audit. In `/app/try/live` the sender is the public demo vendor played by the page, and QoreX funds the guest but cannot sign Courier's ML-DSA-87 messages.
 
-README: "Judge it in 5 minutes", "Where the PQC checks are (for jurors)", "Credits".
+README: "Check it in 2 minutes", "Where the PQC checks are (for jurors)", "Credits".
 
 ## 4. Kits & SDKs to tick
 
@@ -86,9 +86,9 @@ The two demo accounts prove key registration with proof of possession and the KE
 
 ### Key transactions
 
-Same rows as the README [Proof table](https://github.com/datharnu/courier#proof-table).
+The README [Proof table](https://github.com/datharnu/courier#proof-table) has the main rows with links; every other hash is in [docs/EVIDENCE.md](https://github.com/datharnu/courier/blob/main/docs/EVIDENCE.md).
 
-**How to open these.** The explorer starts on mainnet: if a link says "Transaction not found", press **Testnet** once in its header (it reloads the same page and remembers the choice). Each **JSON** link reads the same record straight from the Diana REST API and needs no switch. EVM (`0x…`) transactions travel inside a Cosmos transaction and the explorer indexes only that carrier, so their **explorer** link opens the carrier (a different hash, holding one `MsgEthereumTx`), while the **JSON** link finds it by the `0x` hash. `npm run evidence` re-checks every row with no keys.
+**How to open these.** The explorer starts on mainnet: if a link says "Transaction not found", press **Testnet** once in its header (it reloads the same page and remembers the choice). Each **JSON** link reads the same record straight from the Diana REST API and needs no switch. EVM (`0x…`) transactions travel inside a Cosmos transaction and the explorer indexes only that carrier, so their **explorer** link opens the carrier (a different hash, holding one `MsgEthereumTx`), while the **JSON** link finds it by the `0x` hash. `npm run evidence` re-checks the deploys, bundle publishes, renewals, `MemoPay` payment and group receipt with no keys; open the links for the KEM registration, the Escrow carry receipt and the browser guest run.
 
 | What it proves | Full hash or address | Open |
 | --- | --- | --- |
@@ -115,12 +115,12 @@ Courier's refusals (`BUNDLE_HASH` on the device, flipped-byte `SignatureInvalid`
 - Live demo: https://courier-fawn-psi.vercel.app/app/try (catch a lying relay) · https://courier-fawn-psi.vercel.app/app/try/live (do it for real, your own testnet transactions) · https://courier-fawn-psi.vercel.app/app/receipt (Verify all, live signatures) · https://courier-fawn-psi.vercel.app (home)
 - Video (2:32): https://drive.google.com/file/d/1W8V97sZYxlGKS9SIkWBia1adGM0utpY2/view
 - For judges:
-  - Judge it in 5 minutes: https://github.com/datharnu/courier#judge-it-in-5-minutes
+  - Check it in 2 minutes: https://github.com/datharnu/courier#check-it-in-2-minutes
   - Where the PQC checks are: https://github.com/datharnu/courier#where-the-pqc-checks-are-for-jurors
   - Judging rubric: https://github.com/datharnu/courier#judging-rubric-official-weights
   - The /app/try demo: https://github.com/datharnu/courier#the-apptry-demo-public-demo-keys
   - Credits: https://github.com/datharnu/courier#credits
-  - Testnet addresses: https://github.com/datharnu/courier#evidence-testnet-addresses
+  - Testnet addresses: https://github.com/datharnu/courier/blob/main/docs/EVIDENCE.md#evidence-testnet-addresses
 
 ## 8. Discord summary
 

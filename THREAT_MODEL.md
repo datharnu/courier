@@ -12,7 +12,7 @@ A relay that lies, delays, drops, or swaps a bundle, a card, or a key. A REST pr
 
 ## Not protected
 
-The relay sees who messages whom, when, and the sizes. A device that is compromised now can read what that device can already open. The limits in the README's Limitations section still apply:
+The relay sees who messages whom, when, and the sizes. A device that is compromised now can read what that device can already open. The limits in the README's Known limits section still apply:
 
 - If the ratchet slips, forward secrecy comes only from one-time prekeys that have already been used up.
 - One dropped message stalls that direction of the conversation for good.
